@@ -324,14 +324,26 @@ class App {
     }
 
     setupTabNavigation() {
-        const tabs = document.querySelectorAll('.nav-tab');
+        const tabs = document.querySelectorAll('.nav-tab, .tool-item');
         tabs.forEach(tab => {
             tab.addEventListener('click', () => {
                 const tabName = tab.dataset.tab;
+                if (!tabName) return;
+                
                 document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
                 document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-                tab.classList.add('active');
-                document.getElementById(`${tabName}-section`).classList.add('active');
+                
+                // If it's a nav-tab, add active class
+                if (tab.classList.contains('nav-tab')) {
+                    tab.classList.add('active');
+                } else {
+                    // Find the corresponding nav-tab and make it active
+                    const navTab = document.querySelector(`.nav-tab[data-tab="${tabName}"]`);
+                    if (navTab) navTab.classList.add('active');
+                }
+                
+                const targetSection = document.getElementById(`${tabName}-section`);
+                if (targetSection) targetSection.classList.add('active');
             });
         });
     }

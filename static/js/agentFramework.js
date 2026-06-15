@@ -95,7 +95,7 @@ class AgentFramework {
 
     async loadPipelines() {
         try {
-            const response = await fetch(`${API_BASE}/api/pipelines`);
+            const response = await fetch(`${API_BASE}/api/agents/pipelines`);
             const data = await response.json();
             this.pipelines = data.pipelines || [];
             this.renderPipelines();
@@ -689,13 +689,13 @@ class AgentFramework {
 
         try {
             if (pipelineId) {
-                await fetch(`${API_BASE}/api/pipelines/${pipelineId}`, {
+                await fetch(`${API_BASE}/api/agents/pipelines/${pipelineId}`, {
                     method: 'PUT',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(pipelineData)
                 });
             } else {
-                await fetch(`${API_BASE}/api/pipelines`, {
+                await fetch(`${API_BASE}/api/agents/pipelines`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(pipelineData)

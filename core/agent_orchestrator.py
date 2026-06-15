@@ -1,6 +1,7 @@
 import json
 import asyncio
 import time
+import re
 from typing import Dict, List, Optional, Any, Callable, Generator
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -48,6 +49,65 @@ class PipelineExecutionResult:
     finished_at: datetime = None
 
 
+class BaseAgent:
+    def __init__(self, name: str, role: str, instructions: str, model: str):
+        self.name = name
+        self.role = role
+        self.instructions = instructions
+        self.model = model
+
+    async def execute(self, orchestrator, input_data: str, tools: List[str] = None) -> str:
+        loop = AgentLoop(
+            llm_core=orchestrator.llm,
+            tool_executor=orchestrator.tool_executor,
+            system_prompt=self.instructions
+        )
+        
+        turn = await asyncio.get_event_loop().run_in_executor(
+            orchestrator._executor,
+            loop.run_single,
+            input_data,
+            None, # conversation_history
+            None, # tools
+            self.model
+        )
+        
+        if turn.status == AgentStatus.ERROR:
+            raise Exception(f"Agent {self.name} failed: {turn.error}")
+        
+        return turn.final_response or turn.llm_response.content if turn.llm_response else ""
+
+
+class BrainAgent(BaseAgent):
+    def __init__(self, model: str):
+        super().__init__(
+            "BrainAgent", 
+            "brain", 
+            "You are the Brain agent. Analyze the task and determine the best approach. Break down complex problems into smaller steps.",
+            model
+        )
+
+
+class CodingAgent(BaseAgent):
+    def __init__(self, model: str):
+        super().__init__(
+            "CodingAgent", 
+            "coder", 
+            "You are the Coding agent. Implement the solution based on the plan from the Brain agent. Write clean, efficient code.",
+            model
+        )
+
+
+class VisionAgent(BaseAgent):
+    def __init__(self, model: str):
+        super().__init__(
+            "VisionAgent", 
+            "vision", 
+            "You are the Vision agent. Analyze visual information and describe it accurately.",
+            model
+        )
+
+
 class AgentOrchestrator:
     def __init__(
         self,
@@ -61,7 +121,94 @@ class AgentOrchestrator:
         self._active_runs: Dict[int, PipelineExecutionResult] = {}
         self._cancelled_runs: set = set()
         self._executor = ThreadPoolExecutor(max_workers=4)
+        
+        # Initialize specialized agents
+        self.brain_agent = BrainAgent(self.llm.router.brain_model)
+        self.coding_agent = CodingAgent(self.llm.router.coding_model)
+        self.vision_agent = VisionAgent(self.llm.router.vision_model)
     
+    async def decompose_task(self, prompt: str) -> List[Dict[str, Any]]:
+        """A lead agent analyzes the user prompt and breaks it into sub-tasks."""
+        decomposition_prompt = f"""
+        Analyze the following user task and break it down into sub-tasks for a multi-agent system.
+        Each sub-task should specify:
+        - id: a unique identifier
+        - agent_role: one of [brain, coder, vision]
+        - instructions: specific instructions for the agent
+        - dependencies: list of task IDs that must be completed before this one
+        
+        User Task: {prompt}
+        
+        Respond with a JSON list of sub-tasks.
+        """
+        
+        response = self.llm.complete(
+            prompt=decomposition_prompt,
+            model=self.llm.router.brain_model,
+            system="You are a task decomposer. Always respond with valid JSON."
+        )
+        
+        try:
+            # Extract JSON from response
+            json_match = re.search(r'\[.*\]', response.content, re.DOTALL)
+            if json_match:
+                tasks = json.loads(json_match.group(0))
+                return tasks
+            else:
+                # Fallback to a single brain task if JSON not found
+                return [{
+                    "id": "task_1",
+                    "agent_role": "brain",
+                    "instructions": prompt,
+                    "dependencies": []
+                }]
+        except Exception as e:
+            print(f"Error decomposing task: {e}")
+            return [{
+                "id": "task_1",
+                "agent_role": "brain",
+                "instructions": prompt,
+                "dependencies": []
+            }]
+
+    async def execute_task(self, prompt: str) -> Dict[str, Any]:
+        """Execute a multi-agent task based on a user prompt."""
+        sub_tasks = await self.decompose_task(prompt)
+        
+        results = {}
+        completed_tasks = set()
+        
+        # For simplicity, execute tasks sequentially for now, respecting dependencies
+        while len(completed_tasks) < len(sub_tasks):
+            task_to_run = None
+            for task in sub_tasks:
+                if task["id"] not in completed_tasks:
+                    deps = task.get("dependencies", [])
+                    if all(dep in completed_tasks for dep in deps):
+                        task_to_run = task
+                        break
+            
+            if not task_to_run:
+                break
+                
+            role = task_to_run["agent_role"]
+            agent = self.brain_agent
+            if role == "coder":
+                agent = self.coding_agent
+            elif role == "vision":
+                agent = self.vision_agent
+            
+            # Combine input data from dependencies
+            input_data = task_to_run["instructions"]
+            for dep in task_to_run.get("dependencies", []):
+                input_data += f"\n\nContext from {dep}:\n{results[dep]}"
+            
+            output = await agent.execute(self, input_data)
+            results[task_to_run["id"]] = output
+            completed_tasks.add(task_to_run["id"])
+            
+        return results
+
     def _parse_pipeline_definition(self, pipeline: AgentPipeline) -> Dict[str, Any]:
         return pipeline.definition
     
