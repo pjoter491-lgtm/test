@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Odysseus AI Chat</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div id="app">
+        <header class="header">
+            <div class="header-left">
+                <h1 class="logo">Odysseus AI</h1>
+                <nav class="nav-tabs">
+                    <button class="nav-tab active" data-tab="chat">Chat</button>
+                    <button class="nav-tab" data-tab="agents">Agents</button>
+                    <button class="nav-tab" data-tab="pipelines">Pipelines</button>
+                    <button class="nav-tab" data-tab="monitoring">Monitoring</button>
+                </nav>
+            </div>
+            <div class="header-right">
+                <button id="settings-btn" class="btn-icon" title="Settings">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="3"></circle>
+                        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <section id="chat-section" class="tab-content active">
+                <div class="chat-container">
+                    <div class="sidebar">
+                        <button id="new-chat-btn" class="btn-primary btn-full">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="12" y1="5" x2="12" y2="19"></line>
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                            </svg>
+                            New Chat
+                        </button>
+                        <div id="conversations-list" class="conversations-list"></div>
+                    </div>
+                    <div class="chat-main">
+                        <div id="chat-messages" class="chat-messages"></div>
+                        <div class="chat-input-container">
+                            <textarea id="chat-input" placeholder="Type your message..." rows="1"></textarea>
+                            <button id="send-btn" class="btn-primary">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <line x1="22" y1="2" x2="11" y2="13"></line>
+                                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                                </svg>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="agents-section" class="tab-content">
+                <div class="agents-container">
+                    <div class="panel-header">
+                        <h2>Agent Dashboard</h2>
+                        <button id="create-agent-btn" class="btn-primary">Create Agent</button>
+                    </div>
+                    <div id="agents-grid" class="agents-grid"></div>
+                </div>
+            </section>
+
+            <section id="pipelines-section" class="tab-content">
+                <div class="pipelines-container">
+                    <div class="panel-header">
+                        <h2>Pipeline Editor</h2>
+                        <div class="header-actions">
+                            <button id="create-pipeline-btn" class="btn-primary">Create Pipeline</button>
+                        </div>
+                    </div>
+                    <div class="pipeline-workspace">
+                        <div class="pipeline-nodes-panel">
+                            <h3>Available Nodes</h3>
+                            <div class="node-templates">
+                                <div class="node-template" draggable="true" data-type="agent">
+                                    <span class="node-icon">🤖</span>
+                                    <span>Agent Node</span>
+                                </div>
+                                <div class="node-template" draggable="true" data-type="tool">
+                                    <span class="node-icon">🔧</span>
+                                    <span>Tool Node</span>
+                                </div>
+                                <div class="node-template" draggable="true" data-type="condition">
+                                    <span class="node-icon">⚡</span>
+                                    <span>Condition</span>
+                                </div>
+                                <div class="node-template" draggable="true" data-type="input">
+                                    <span class="node-icon">📥</span>
+                                    <span>Input</span>
+                                </div>
+                                <div class="node-template" draggable="true" data-type="output">
+                                    <span class="node-icon">📤</span>
+                                    <span>Output</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="pipeline-canvas" id="pipeline-canvas"></div>
+                        <div class="pipeline-properties">
+                            <h3>Properties</h3>
+                            <div id="pipeline-properties-content" class="properties-content">
+                                <p class="placeholder-text">Select a node to edit properties</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="pipeline-list">
+                        <h3>Saved Pipelines</h3>
+                        <div id="pipelines-list" class="pipelines-list"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="monitoring-section" class="tab-content">
+                <div class="monitoring-container">
+                    <div class="panel-header">
+                        <h2>Agent Monitoring Dashboard</h2>
+                        <button id="refresh-monitoring-btn" class="btn-secondary">Refresh</button>
+                    </div>
+                    <div class="monitoring-stats">
+                        <div class="stat-card">
+                            <h3>Total Runs</h3>
+                            <p id="stat-total-runs" class="stat-value">0</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Active Runs</h3>
+                            <p id="stat-active-runs" class="stat-value">0</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Success Rate</h3>
+                            <p id="stat-success-rate" class="stat-value">0%</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Avg Duration</h3>
+                            <p id="stat-avg-duration" class="stat-value">0ms</p>
+                        </div>
+                    </div>
+                    <div class="monitoring-details">
+                        <div class="models-status">
+                            <h3>Configured Models</h3>
+                            <div id="models-status" class="models-grid"></div>
+                        </div>
+                        <div class="recent-runs">
+                            <h3>Recent Runs</h3>
+                            <div id="recent-runs-list" class="runs-list"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <div id="settings-modal" class="modal">
+            <div class="modal-content modal-large">
+                <div class="modal-header">
+                    <h2>Settings</h2>
+                    <button class="modal-close">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div class="settings-tabs">
+                        <button class="settings-tab active" data-settings-tab="general">General</button>
+                        <button class="settings-tab" data-settings-tab="models">Models</button>
+                        <button class="settings-tab" data-settings-tab="agent-framework">Agent Framework</button>
+                        <button class="settings-tab" data-settings-tab="observability">Observability</button>
+                    </div>
+                    <div class="settings-content">
+                        <div id="general-settings" class="settings-panel active">
+                            <div class="setting-group">
+                                <label>Theme</label>
+                                <select id="setting-theme">
+                                    <option value="dark">Dark</option>
+                                    <option value="light">Light</option>
+                                </select>
+                            </div>
+                            <div class="setting-group">
+                                <label>Font Size</label>
+                                <input type="number" id="setting-font-size" min="10" max="24" value="14">
+                            </div>
+                            <div class="setting-group">
+                                <label>Stream Responses</label>
+                                <input type="checkbox" id="setting-stream" checked>
+                            </div>
+                        </div>
+                        <div id="models-settings" class="settings-panel">
+                            <div class="setting-group">
+                                <label>Default Model</label>
+                                <select id="setting-default-model"></select>
+                            </div>
+                            <div class="setting-group">
+                                <label>Brain Model (General Purpose)</label>
+                                <select id="setting-brain-model">
+                                    <option value="qwen2.5:14b">qwen2.5:14b</option>
+                                </select>
+                            </div>
+                            <div class="setting-group">
+                                <label>Coding Model</label>
+                                <select id="setting-coding-model">
+                                    <option value="qwen2.5-coder:7b">qwen2.5-coder:7b</option>
+                                </select>
+                            </div>
+                            <div class="setting-group">
+                                <label>Vision Model</label>
+                                <select id="setting-vision-model">
+                                    <option value="qwen2.5-vl:7b">qwen2.5-vl:7b</option>
+                                </select>
+                            </div>
+                            <div class="setting-group">
+                                <label>Ollama Base URL</label>
+                                <input type="text" id="setting-ollama-url" value="http://localhost:11434">
+                            </div>
+                        </div>
+                        <div id="agent-framework-settings" class="settings-panel">
+                            <h3>Agent Configuration</h3>
+                            <div class="setting-group">
+                                <label>Max Concurrent Steps</label>
+                                <input type="number" id="setting-max-concurrent" value="1" min="1" max="5">
+                            </div>
+                            <div class="setting-group">
+                                <label>Tool Timeout (seconds)</label>
+                                <input type="number" id="setting-tool-timeout" value="60" min="10">
+                            </div>
+                            <div class="setting-group">
+                                <label>Max Retries</label>
+                                <input type="number" id="setting-max-retries" value="3" min="1" max="10">
+                            </div>
+                            <div class="setting-group">
+                                <label>Max Tokens</label>
+                                <input type="number" id="setting-max-tokens" value="8192" min="256">
+                            </div>
+                            <h3>Default Agents</h3>
+                            <div id="default-agents-list" class="agents-list"></div>
+                        </div>
+                        <div id="observability-settings" class="settings-panel">
+                            <h3>Monitoring & Logging</h3>
+                            <div class="setting-group">
+                                <label>Enable Agent Monitoring</label>
+                                <input type="checkbox" id="setting-monitoring-enabled" checked>
+                            </div>
+                            <div class="setting-group">
+                                <label>Log Level</label>
+                                <select id="setting-log-level">
+                                    <option value="debug">Debug</option>
+                                    <option value="info" selected>Info</option>
+                                    <option value="warning">Warning</option>
+                                    <option value="error">Error</option>
+                                </select>
+                            </div>
+                            <div class="setting-group">
+                                <label>Log Tool Calls</label>
+                                <input type="checkbox" id="setting-log-tools" checked>
+                            </div>
+                            <div class="setting-group">
+                                <label>Log Token Usage</label>
+                                <input type="checkbox" id="setting-log-tokens" checked>
+                            </div>
+                            <h3>Performance Metrics</h3>
+                            <div class="setting-group">
+                                <label>Track Latency</label>
+                                <input type="checkbox" id="setting-track-latency" checked>
+                            </div>
+                            <div class="setting-group">
+                                <label>Track Memory Usage</label>
+                                <input type="checkbox" id="setting-track-memory">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button id="save-settings-btn" class="btn-primary">Save Settings</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="agent-modal" class="modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 id="agent-modal-title">Create Agent</h2>
+                    <button class="modal-close">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="agent-id">
+                    <div class="setting-group">
+                        <label>Name</label>
+                        <input type="text" id="agent-name" placeholder="Agent name">
+                    </div>
+                    <div class="setting-group">
+                        <label>Role</label>
+                        <select id="agent-role">
+                            <option value="brain">Brain (General)</option>
+                            <option value="coder">Coding</option>
+                            <option value="vision">Vision</option>
+                            <option value="custom">Custom</option>
+                        </select>
+                    </div>
+                    <div class="setting-group">
+                        <label>Instructions</label>
+                        <textarea id="agent-instructions" rows="4" placeholder="Agent instructions..."></textarea>
+                    </div>
+                    <div class="setting-group">
+                        <label>Model</label>
+                        <select id="agent-model"></select>
+                    </div>
+                    <div class="setting-group">
+                        <label>Tools</label>
+                        <div id="agent-tools" class="tools-checkboxes"></div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button id="save-agent-btn" class="btn-primary">Save Agent</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="pipeline-modal" class="modal">
+            <div class="modal-content modal-large">
+                <div class="modal-header">
+                    <h2 id="pipeline-modal-title">Create Pipeline</h2>
+                    <button class="modal-close">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="pipeline-id">
+                    <div class="setting-group">
+                        <label>Name</label>
+                        <input type="text" id="pipeline-name" placeholder="Pipeline name">
+                    </div>
+                    <div class="setting-group">
+                        <label>Description</label>
+                        <textarea id="pipeline-description" rows="2" placeholder="Describe the pipeline..."></textarea>
+                    </div>
+                    <h3>Pipeline Steps</h3>
+                    <div id="pipeline-steps" class="pipeline-steps-editor"></div>
+                    <button id="add-pipeline-step-btn" class="btn-secondary">Add Step</button>
+                </div>
+                <div class="modal-footer">
+                    <button id="save-pipeline-btn" class="btn-primary">Save Pipeline</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="run-details-modal" class="modal">
+            <div class="modal-content modal-large">
+                <div class="modal-header">
+                    <h2>Run Details</h2>
+                    <button class="modal-close">&times;</button>
+                </div>
+                <div class="modal-body">
+                    <div id="run-details-content" class="run-details-content"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/js/app.js" type="module"></script>
+    <script src="/static/js/agentFramework.js" type="module"></script>
+</body>
+</html>
