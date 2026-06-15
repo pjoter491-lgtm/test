@@ -57,3 +57,19 @@ async def save_pipeline(request: PipelineRequest):
         definition=request.definition
     )
     return pipeline.to_dict()
+
+@router.put("/pipelines/{pipeline_id}")
+async def update_pipeline(pipeline_id: int, request: PipelineRequest):
+    pipeline = db_get_pipeline(pipeline_id)
+    if not pipeline:
+        raise HTTPException(status_code=404, detail="Pipeline not found")
+    
+    db_update_pipeline(
+        pipeline_id,
+        name=request.name,
+        description=request.description,
+        definition=request.definition
+    )
+    
+    updated = db_get_pipeline(pipeline_id)
+    return updated.to_dict()
