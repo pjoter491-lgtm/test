@@ -179,6 +179,55 @@ body {
     gap: 0.5rem;
 }
 
+.sidebar-section {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-color);
+}
+
+.sidebar-section h3 {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 0.5rem;
+    letter-spacing: 0.05em;
+}
+
+.tools-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.tool-item {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.625rem 0.75rem;
+    background: transparent;
+    border: none;
+    border-radius: var(--radius);
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    cursor: pointer;
+    transition: var(--transition);
+    text-align: left;
+    width: 100%;
+}
+
+.tool-item:hover {
+    background: var(--bg-tertiary);
+    color: var(--text-primary);
+}
+
+.tool-item svg {
+    color: var(--text-muted);
+}
+
+.tool-item:hover svg {
+    color: var(--accent-primary);
+}
+
 .conversation-item {
     padding: 0.75rem;
     background: var(--bg-tertiary);

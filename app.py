@@ -15,6 +15,7 @@ from src.llm_core import LLMCore, create_llm_core
 from src.agent_loop import AgentLoop, ToolExecutor, TurnContext, AgentStatus
 from core.agent_orchestrator import AgentOrchestrator
 from routes.agent_routes import router as agent_router, init_routes
+from routes.agent_framework import router as framework_router, init_framework
 
 
 app = FastAPI(title="Odysseus AI Chat", version="1.0.0")
@@ -111,6 +112,7 @@ async def startup_event():
     )
     
     init_routes(orchestrator, llm_core)
+    init_framework(orchestrator)
     
     print("Odysseus AI Chat initialized")
     print(f"Brain model: {settings_manager.get_brain_model()}")
@@ -340,6 +342,7 @@ async def update_settings(request: SettingsUpdate, user_id: int = 1):
 
 
 app.include_router(agent_router)
+app.include_router(framework_router)
 
 
 if __name__ == "__main__":
